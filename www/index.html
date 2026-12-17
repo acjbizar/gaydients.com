@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#ff0000">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:creator" content="@ACJ">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta property="fb:admins" content="509248955">
     <meta property="fb:app_id" content="199274310096963">
     <meta property="og:description" content="Homage to the rainbow flag. Website + domain name, 2017.">
@@ -18,45 +18,61 @@
     <meta property="og:title" content="Gaydients">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://gaydients.com/">
-    <title >Gaydients</title>
+    <title>Gaydients</title>
     <link rel="apple-touch-icon-precomposed" href="https://gaydients.com/apple-touch-icon-precomposed.png">
     <link rel="author" href="https://alexanderchristiaanjacob.com/" title="Alexander Christiaan Jacob">
     <link rel="canonical" href="https://gaydients.com/">
     <link rel="help" href="https://github.com/acjbizar/gaydients.com">
     <link rel="manifest" href="https://gaydients.com/manifest.webmanifest">
     <style>
-        * {
-            border: 0;
-            margin: 0;
-            outline: 0;
-            padding: 0;
-        }
-
-        body {
-            background: red;
-            background: linear-gradient(to right,
-            #f00000 0%,
-            #ff8000 20%,
-            #ffff00 40%,
-            #007940 60%,
-            #4040ff 80%,
-            #a000c0 100%);
-            cursor: pointer;
-            min-height: 100%;
-        }
-
         html {
             height: 100%;
         }
-    </style>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-6227584-61"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
 
-        gtag('config', 'UA-6227584-61');
-    </script>
+        body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        #main {
+            appearance: none;
+            -webkit-appearance: none;
+            background: red;
+            background: -webkit-linear-gradient(left, #f00000 0%, #ff8000 20%, #ffff00 40%, #007940 60%, #4040ff 80%, #a000c0 100%);
+            background: -moz-linear-gradient(left, #f00000 0%, #ff8000 20%, #ffff00 40%, #007940 60%, #4040ff 80%, #a000c0 100%);
+            background: linear-gradient(to right, #f00000 0%, #ff8000 20%, #ffff00 40%, #007940 60%, #4040ff 80%, #a000c0 100%);
+            border: 0;
+            bottom: 0;
+            cursor: pointer;
+            display: block;
+            height: 100%;
+            left: 0;
+            margin: 0;
+            padding: 0;
+            position: fixed;
+            right: 0;
+            top: 0;
+            touch-action: manipulation;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #main::-moz-focus-inner {
+            border: 0;
+            padding: 0;
+        }
+
+        #main:focus {
+            outline: 2px solid white;
+            outline-offset: -4px;
+            box-shadow: inset 0 0 0 6px black;
+        }
+
+        #main:focus:not(:focus-visible) {
+            outline: none;
+            box-shadow: none;
+        }
+    </style>
     <script type="application/ld+json">
         {
             "@context": "http://schema.org",
@@ -78,54 +94,55 @@
         }
     </script>
 </head>
-<body id="main">
+<body>
+<button id="main" type="button" aria-label="Show another rainbow gradient"></button>
 <script>
-    "use strict";
+    (function () {
+        "use strict";
 
-    document.addEventListener("DOMContentLoaded", function(event) {
-        var main = document.getElementById('main');
-        var action = (('ontouchstart' in window) || (window.DocumentTouch && document instanceof DocumentTouch)) ? 'touchstart' : 'click';
-        main.addEventListener(action, renderGaydient, false);
-    });
+        var main = document.getElementById("main");
+        var colors = ["#f00000", "#ff8000", "#ffff00", "#007940", "#4040ff", "#a000c0"];
 
-    function renderGaydient() {
-        var main = document.getElementById('main');
-        var seed = Math.random();
-        var type = 'linear';
-        var direction = '';
-        var colors = ['#f00000', '#ff8000', '#ffff00', '#007940', '#4040ff', '#a000c0'];
-        var breakpoints = [
-            0,
-            Math.round(Math.random() * 20 + 10),
-            Math.round(Math.random() * 20 + 30),
-            Math.round(Math.random() * 20 + 50),
-            Math.round(Math.random() * 20 + 70),
-            100
-        ];
-        var gaydient;
+        function renderGaydient() {
+            var seed = Math.random();
+            var breakpoints = [
+                0,
+                Math.round(Math.random() * 20 + 10),
+                Math.round(Math.random() * 20 + 30),
+                Math.round(Math.random() * 20 + 50),
+                Math.round(Math.random() * 20 + 70),
+                100
+            ];
+            var type = seed > 0.75 ? "radial" : "linear";
+            var direction = seed > 0.75 ? "circle" : seed > 0.50 ? "to right" : seed > 0.25 ? "to bottom" : "to bottom right";
+            var legacyDirection = seed > 0.75 ? "center, circle cover" : seed > 0.50 ? "left" : seed > 0.25 ? "top" : "top left";
+            var stops = [];
 
-        if(seed > .75) {
-            type = 'radial';
-            direction = 'circle';
-        } else if(seed > .50) {
-            direction = 'to right';
-        } else if(seed > .25) {
-            direction = 'to bottom';
-        } else {
-            direction = 'to bottom right';
+            for (var i = 0; i < colors.length; i++) {
+                stops.push(colors[i] + " " + breakpoints[i] + "%");
+            }
+
+            var standard = type + "-gradient(" + direction + ", " + stops.join(", ") + ")";
+            var legacy = type + "-gradient(" + legacyDirection + ", " + stops.join(", ") + ")";
+            var candidates = [standard, "-webkit-" + legacy, "-moz-" + legacy,
+                "-o-" + legacy, "-ms-" + legacy];
+
+            // Retain the current gradient if none of the alternatives is supported.
+            var previous = main.style.backgroundImage;
+            main.style.backgroundImage = "none";
+            for (var j = 0; j < candidates.length; j++) {
+                main.style.backgroundImage = candidates[j];
+                if (main.style.backgroundImage && main.style.backgroundImage !== "none") {
+                    return;
+                }
+            }
+            main.style.backgroundImage = previous;
         }
 
-        gaydient = type + '-gradient(' + direction + ','
-            + colors[0] + ' ' + breakpoints[0] + '%,'
-            + colors[1] + ' ' + breakpoints[1] + '%,'
-            + colors[2] + ' ' + breakpoints[2] + '%,'
-            + colors[3] + ' ' + breakpoints[3] + '%,'
-            + colors[4] + ' ' + breakpoints[4] + '%,'
-            + colors[5] + ' ' + breakpoints[5] + '%)';
-
-        main.style.backgroundImage = gaydient;
-    }
-
+        // A single native activation works on mouse, touch and keyboard,
+        // including devices that provide both mouse and touch input.
+        main.onclick = renderGaydient;
+    }());
 </script>
 </body>
 </html>
